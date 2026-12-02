@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cálculo de iluminação pelo método dos lúmens e registro de variáveis ambientais.">
+<title>Calculadora de Iluminação pelo Método dos Lúmens</title>
+<style>
+:root{--ink:#20342d;--muted:#64776e;--green:#176148;--green2:#e8f3ed;--line:#dce7e0;--bg:#f3f7f4;--amber:#fff8e8;--amber-ink:#80540c;--red:#fff0ed;--red-ink:#9d382b;--blue:#eff6fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#124c3a,#23765a);color:#fff;padding:25px max(20px,calc((100% - 1180px)/2))}header h1{margin:0;font-size:29px;letter-spacing:-.5px}header p{margin:5px 0 0;color:#d5e8df}
+main{max-width:1180px;margin:25px auto;padding:0 18px}.intro{margin-bottom:18px}.intro h2{margin:0 0 5px}.intro p{color:var(--muted);margin:0;max-width:850px}
+.layout{display:grid;grid-template-columns:minmax(360px,1.03fr) minmax(380px,.97fr);gap:18px;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 5px 18px #173b2410}.card h3{margin:0 0 4px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.tagline{font-size:12px;color:var(--muted)}
+.section{font-size:12px;font-weight:850;color:var(--green);letter-spacing:.075em;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid #e8efeb}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:12px;font-weight:700;margin:0 0 5px}.field input,.field select{width:100%;padding:10px 11px;border:1px solid #cfded5;border-radius:8px;background:#fff;color:var(--ink);font:inherit;min-height:42px}.field input:focus,.field select:focus{outline:2px solid #86bda4;outline-offset:1px}.hint{font-size:11px;color:var(--muted);margin-top:4px}.span2{grid-column:1/-1}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.btn{border:0;border-radius:9px;padding:11px 16px;font-weight:750;cursor:pointer;font:inherit}.primary{background:var(--green);color:#fff}.secondary{background:var(--green2);color:#205a43}.btn:hover{filter:brightness(.97)}.btn:focus-visible{outline:3px solid #80b99e;outline-offset:2px}
+.notice{border:1px solid #f0dfb7;background:var(--amber);border-radius:10px;padding:11px 13px;color:#745019;font-size:12px;margin-top:12px}.info{background:var(--blue);border:1px solid #d9e7f0;border-radius:10px;padding:11px 13px;color:#31546d;font-size:12px;margin-top:12px}.errorbox{border:1px solid #f0c8c1;background:var(--red);border-radius:10px;padding:13px 15px;color:var(--red-ink)}.errorbox h4{margin:0 0 5px}.errorbox ul{margin:5px 0 0;padding-left:20px}.empty{padding:62px 16px;text-align:center;color:#728179}.empty .symbol{font-size:38px}.result-head{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}.pill{display:inline-block;font-size:11px;font-weight:850;border-radius:30px;padding:5px 9px;background:var(--green2);color:#1d674b}.pill.warn{background:var(--amber);color:var(--amber-ink)}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.metric{background:#f6faf7;border:1px solid #e4eee7;border-radius:10px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{display:block;font-size:23px;line-height:1.25;margin-top:2px;overflow-wrap:anywhere}.result-section{border-top:1px solid #e7eee9;padding-top:14px;margin-top:16px}.result-section h4{margin:0 0 8px}.calc{background:#f5f8f6;border-radius:10px;padding:12px;font-size:13px;overflow-wrap:anywhere}.calc code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#254b3c}.list{padding-left:18px;margin:8px 0}.list li{margin:4px 0}.warning-text{color:var(--amber-ink)}.good-text{color:#176148}.footer-note{font-size:12px;line-height:1.55;color:var(--muted);margin:18px 2px 28px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}}@media(max-width:520px){.fields{grid-template-columns:1fr}.span2{grid-column:auto}.metrics{grid-template-columns:1fr 1fr}header{padding:20px}main{padding:0 12px}.card{padding:15px}}
+@media print{body{background:#fff}header{background:#fff;color:#000;padding:0 0 15px;border-bottom:2px solid #222}header p{color:#333}main{max-width:none;margin:15px 0;padding:0}.layout{display:block}.layout>.card:first-child,.actions,.no-print{display:none!important}.card{box-shadow:none;border:0;padding:0}.result-section,.metric,.calc{break-inside:avoid}.footer-note{margin-bottom:0}}
+
+
+</style>
+</head>
+<body>
+<header><h1>Calculadora de Iluminação</h1><p>Método dos lúmens e registro de variáveis ambientais</p></header>
+<main>
+<div class="intro"><h2>Avaliação do ambiente</h2><p>Preencha os dados reais do ambiente, da luminária e dos fatores de cálculo para estimar a iluminância média mantida pelo método dos lúmens.</p></div>
+<div class="layout">
+<section class="card" aria-label="Dados de entrada">
+<h3>Dados do ambiente</h3><p class="tagline">Os campos de cálculo começam vazios. Informe os dados medidos ou obtidos na documentação técnica.</p>
+<form id="roomForm" novalidate>
+<div class="section">1. GEOMETRIA DO AMBIENTE</div>
+<div class="fields">
+<div class="field span2"><label for="roomName">Nome do ambiente (opcional)</label><input id="roomName" maxlength="80" placeholder="Identificação do ambiente"></div>
+<div class="field"><label for="length">Comprimento (m)</label><input id="length" type="number" min="0.01" step="any" required></div>
+<div class="field"><label for="width">Largura (m)</label><input id="width" type="number" min="0.01" step="any" required></div>
+<div class="field"><label for="ceilingHeight">Altura do teto (m)</label><input id="ceilingHeight" type="number" min="0.01" step="any" required></div>
+<div class="field"><label for="planeHeight">Altura do plano de trabalho (m)</label><input id="planeHeight" type="number" min="0" step="any" required><div class="hint">Altura da superfície onde a atividade será realizada.</div></div>
+<div class="field"><label for="drop">Distância da luminária abaixo do teto (m)</label><input id="drop" type="number" min="0" step="any" required><div class="hint">Informe 0 quando a luminária estiver junto ao teto.</div></div>
+<div class="field"><label for="target">Iluminância mantida desejada — Em (lux)</label><input id="target" type="number" min="0.01" step="any" required><div class="hint">Informe o nível aplicável à atividade, conforme orientação da disciplina/norma.</div></div>
+</div>
+<div class="section">2. REFLETÂNCIA DAS SUPERFÍCIES</div>
+<div class="fields">
+<div class="field"><label for="rhoCeiling">Refletância do teto (%)</label><select id="rhoCeiling" required><option value="">Selecione</option><option value="90">90%</option><option value="70">70%</option><option value="50">50%</option><option value="30">30%</option><option value="10">10%</option><option value="0">0%</option></select></div>
+<div class="field"><label for="rhoWalls">Refletância das paredes (%)</label><select id="rhoWalls" required><option value="">Selecione</option><option value="90">90%</option><option value="70">70%</option><option value="50">50%</option><option value="30">30%</option><option value="10">10%</option><option value="0">0%</option></select></div>
+<div class="field"><label for="rhoFloor">Refletância do piso (%)</label><select id="rhoFloor" required><option value="">Selecione</option><option value="70">70%</option><option value="50">50%</option><option value="30">30%</option><option value="10">10%</option><option value="0">0%</option></select></div>
+<div class="field"><label for="fu">Fator de utilização — FU</label><input id="fu" type="number" min="0.0001" max="1" step="any" required><div class="hint">Consulte a tabela fotométrica da luminária selecionada.</div></div>
+</div>
+<div class="info">O índice K e as refletâncias do teto, das paredes e do piso orientam a consulta do fator de utilização. O FU também depende da distribuição fotométrica do modelo da luminária; não existe um valor único para todos os equipamentos.</div>
+<div class="section">3. LÂMPADAS E LUMINÁRIAS</div>
+<div class="fields">
+<div class="field"><label for="lampFlux">Fluxo luminoso por lâmpada (lm)</label><input id="lampFlux" type="number" min="0.01" step="any" required></div>
+<div class="field"><label for="lampsPerFixture">Lâmpadas por luminária</label><input id="lampsPerFixture" type="number" min="1" step="1" required></div>
+<div class="field"><label for="fixtureCount">Luminárias atualmente instaladas</label><input id="fixtureCount" type="number" min="0" step="1" required></div>
+<div class="field"><label for="measuredLux">Iluminância medida com luxímetro (lux) — opcional</label><input id="measuredLux" type="number" min="0" step="any"></div>
+</div>
+<div class="section">4. FATOR DE MANUTENÇÃO — FM</div>
+<p class="small">Informe os fatores parciais aplicáveis à lâmpada, à luminária e às condições de manutenção. O sistema multiplicará os quatro valores.</p>
+<div class="fields">
+<div class="field"><label for="fmfl">Manutenção do fluxo da lâmpada (FMFL)</label><input id="fmfl" type="number" min="0.0001" max="1" step="any" required></div>
+<div class="field"><label for="fsl">Sobrevivência da lâmpada (FSL)</label><input id="fsl" type="number" min="0.0001" max="1" step="any" required></div>
+<div class="field"><label for="fml">Manutenção/limpeza da luminária (FML)</label><input id="fml" type="number" min="0.0001" max="1" step="any" required></div>
+<div class="field"><label for="fmss">Manutenção das superfícies (FMSS)</label><input id="fmss" type="number" min="0.0001" max="1" step="any" required></div>
+</div>
+<div class="section">5. REGISTRO TÉRMICO (OPCIONAL)</div>
+<div class="fields">
+<div class="field"><label for="temperature">Temperatura do ar (°C)</label><input id="temperature" type="number" step="any"></div>
+<div class="field"><label for="humidity">Umidade relativa (%)</label><input id="humidity" type="number" min="0" max="100" step="any"></div>
+<div class="field"><label for="airSpeed">Velocidade do ar (m/s)</label><input id="airSpeed" type="number" min="0" step="any"></div>
+</div>
+<div class="actions">
+<button class="btn primary" id="calculateBtn" type="button">Calcular ambiente</button>
+<button class="btn secondary" id="clearBtn" type="reset">Limpar campos</button>
+</div>
+</form>
+</section>
+<section class="card" id="results" aria-live="polite">
+<div class="empty"><div class="symbol">💡 📐</div><h3>Resultado do cálculo</h3><p>Depois de preencher os dados obrigatórios, clique em “Calcular ambiente”.</p></div>
+</section>
+</div>
+<p class="footer-note">Esta é uma ferramenta acadêmica. O método dos lúmens estima a iluminância média mantida da iluminação artificial; não calcula a contribuição da luz natural, uniformidade, ofuscamento, iluminância vertical ou reprodução de cor. O registro de temperatura, umidade e velocidade do ar não substitui uma avaliação completa de conforto térmico.</p>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const raw = id => $(id).value.trim();
+const num = id => raw(id) === '' ? NaN : Number(raw(id));
+const optionalNum = id => raw(id) === '' ? null : Number(raw(id));
+const fmt = (n, d=2) => Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt0 = n => Number(n).toLocaleString('pt-BR',{maximumFractionDigits:0});
+
+function readData(){
+  const ids = ['length','width','ceilingHeight','planeHeight','drop','target','fu','lampFlux','lampsPerFixture','fixtureCount','fmfl','fsl','fml','fmss'];
+  const d = Object.fromEntries(ids.map(id => [id,num(id)]));
+  d.rhoCeiling = num('rhoCeiling');
+  d.rhoWalls = num('rhoWalls');
+  d.rhoFloor = num('rhoFloor');
+  d.measuredLux = optionalNum('measuredLux');
+  d.temperature = optionalNum('temperature');
+  d.humidity = optionalNum('humidity');
+  d.airSpeed = optionalNum('airSpeed');
+  d.name = raw('roomName') || 'Ambiente sem identificação';
+  return d;
+}
+function validate(d){
+  const errors=[];
+  const requiredLabels={length:'Comprimento',width:'Largura',ceilingHeight:'Altura do teto',planeHeight:'Altura do plano de trabalho',drop:'Distância da luminária abaixo do teto',target:'Iluminância desejada',fu:'Fator de utilização',lampFlux:'Fluxo luminoso por lâmpada',lampsPerFixture:'Lâmpadas por luminária',fixtureCount:'Luminárias instaladas',fmfl:'FMFL',fsl:'FSL',fml:'FML',fmss:'FMSS'};
+  for(const [id,label] of Object.entries(requiredLabels)){
+    if(raw(id)==='' || !Number.isFinite(d[id])) errors.push({id,message:`Preencha o campo “${label}”.`});
+  }
+  for(const id of ['rhoCeiling','rhoWalls','rhoFloor']){
+    if(raw(id)==='' || !Number.isFinite(d[id])) errors.push({id,message:`Selecione a refletância de ${id==='rhoCeiling'?'teto':id==='rhoWalls'?'paredes':'piso'}.`});
+  }
+  for(const id of ['length','width','ceilingHeight','target','fu','lampFlux','lampsPerFixture','fmfl','fsl','fml','fmss']){
+    if(Number.isFinite(d[id]) && d[id]<=0) errors.push({id,message:`O campo “${requiredLabels[id]}” deve ser maior que zero.`});
+  }
+  for(const id of ['fu','fmfl','fsl','fml','fmss']){
+    if(Number.isFinite(d[id]) && d[id]>1) errors.push({id,message:`O fator ${id.toUpperCase()} deve estar entre 0 e 1.`});
+  }
+  if(Number.isFinite(d.planeHeight) && d.planeHeight<0) errors.push({id:'planeHeight',message:'A altura do plano de trabalho não pode ser negativa.'});
+  if(Number.isFinite(d.drop) && d.drop<0) errors.push({id:'drop',message:'A distância da luminária abaixo do teto não pode ser negativa.'});
+  if(Number.isFinite(d.fixtureCount) && (d.fixtureCount<0 || !Number.isInteger(d.fixtureCount))) errors.push({id:'fixtureCount',message:'A quantidade de luminárias deve ser um número inteiro igual ou maior que zero.'});
+  if(Number.isFinite(d.lampsPerFixture) && !Number.isInteger(d.lampsPerFixture)) errors.push({id:'lampsPerFixture',message:'A quantidade de lâmpadas por luminária deve ser um número inteiro.'});
+  for(const id of ['measuredLux','temperature','humidity','airSpeed']){
+    if(d[id]!==null && !Number.isFinite(d[id])) errors.push({id,message:'Informe um número válido ou deixe o campo opcional vazio.'});
+  }
+  if(d.measuredLux!==null && d.measuredLux<0) errors.push({id:'measuredLux',message:'A iluminância medida não pode ser negativa.'});
+  if(d.humidity!==null && (d.humidity<0 || d.humidity>100)) errors.push({id:'humidity',message:'A umidade relativa deve estar entre 0 e 100%.'});
+  if(d.airSpeed!==null && d.airSpeed<0) errors.push({id:'airSpeed',message:'A velocidade do ar não pode ser negativa.'});
+  if(Number.isFinite(d.ceilingHeight) && Number.isFinite(d.drop) && Number.isFinite(d.planeHeight)){
+    const hm=d.ceilingHeight-d.drop-d.planeHeight;
+    if(hm<=0) errors.push({id:'planeHeight',message:'A altura útil (teto menos distância da luminária e plano de trabalho) precisa ser maior que zero.'});
+  }
+  return errors;
+}
+function calculate(d){
+  const area=d.length*d.width;
+  const luminaireHeight=d.ceilingHeight-d.drop;
+  const hm=luminaireHeight-d.planeHeight;
+  const K=area/(hm*(d.length+d.width));
+  const FM=d.fmfl*d.fsl*d.fml*d.fmss;
+  const fluxPerFixture=d.lampFlux*d.lampsPerFixture;
+  const usefulFluxPerFixture=fluxPerFixture*d.fu*FM;
+  const currentLux=d.fixtureCount*usefulFluxPerFixture/area;
+  const requiredExact=d.target*area/usefulFluxPerFixture;
+  const requiredFixtures=Math.ceil(requiredExact);
+  const recommendedLux=requiredFixtures*usefulFluxPerFixture/area;
+  return {area,luminaireHeight,hm,K,FM,fluxPerFixture,usefulFluxPerFixture,currentLux,requiredExact,requiredFixtures,recommendedLux,installedAdequate:currentLux>=d.target};
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function showErrors(errors){
+  const first=errors[0];
+  $('results').innerHTML=`<div class="errorbox"><h4>Não foi possível realizar o cálculo</h4><p>Revise os campos abaixo:</p><ul>${errors.map(e=>`<li>${escapeHtml(e.message)}</li>`).join('')}</ul></div>`;
+  if(first && $(first.id)) $(first.id).focus();
+}
+function render(d,c){
+  const gap=c.currentLux-d.target;
+  const status=c.installedAdequate?'<span class="pill">ATINGE O ALVO ESTIMADO</span>':'<span class="pill warn">ABAIXO DO ALVO ESTIMADO</span>';
+  const measuredBlock=d.measuredLux===null?'':`<p><b>Iluminância medida com luxímetro:</b> ${fmt0(d.measuredLux)} lux. ${d.measuredLux>=d.target?'<span class="good-text">A medição informada atinge o alvo.</span>':'<span class="warning-text">A medição informada está abaixo do alvo.</span>'}</p><p class="small">A comparação pressupõe uma medição representativa no plano de trabalho. Um único ponto não comprova uniformidade.</p>`;
+  let thermal='<p>Nenhuma variável térmica foi informada.</p>';
+  if(d.temperature!==null || d.humidity!==null || d.airSpeed!==null){
+    thermal=`<div class="metrics">${d.temperature!==null?`<div class="metric"><small>Temperatura do ar</small><b>${fmt(d.temperature,1)} °C</b></div>`:''}${d.humidity!==null?`<div class="metric"><small>Umidade relativa</small><b>${fmt(d.humidity,1)}%</b></div>`:''}${d.airSpeed!==null?`<div class="metric"><small>Velocidade do ar</small><b>${fmt(d.airSpeed,2)} m/s</b></div>`:''}</div><p class="small">Registro de variáveis, não um índice de conforto. Uma avaliação térmica completa considera também temperatura radiante média, atividade metabólica, vestimenta e o método de avaliação aplicável.</p>`;
+  }
+  $('results').innerHTML=`
+    <div class="result-head"><div><h3>Relatório — ${escapeHtml(d.name)}</h3><div class="small">${fmt(c.area,2)} m² · ${new Date().toLocaleString('pt-BR')}</div></div>${status}</div>
+    <div class="result-section"><h4>1. Resultado pelo método dos lúmens</h4>
+      <div class="metrics">
+        <div class="metric"><small>Iluminância média estimada instalada</small><b>${fmt0(c.currentLux)} lux</b></div>
+        <div class="metric"><small>Iluminância mantida desejada (Em)</small><b>${fmt0(d.target)} lux</b></div>
+        <div class="metric"><small>Luminárias instaladas</small><b>${fmt0(d.fixtureCount)}</b></div>
+        <div class="metric"><small>Quantidade teórica necessária</small><b>${fmt0(c.requiredFixtures)}</b></div>
+      </div>
+      <p>${c.installedAdequate?`A estimativa da instalação atual está ${fmt0(gap)} lux acima da referência.`:`A estimativa da instalação atual está ${fmt0(Math.abs(gap))} lux abaixo da referência. A quantidade teórica calculada é de ${fmt0(c.requiredFixtures)} luminárias no total.`}</p>
+      <div class="calc"><b>Equação da quantidade de luminárias</b><br><code>N = (Em × A) ÷ (n × Φ × FU × FM)</code><br><br><b>Substituição</b><br><code>N = (${fmt(d.target)} × ${fmt(c.area)}) ÷ (${fmt0(d.lampsPerFixture)} × ${fmt0(d.lampFlux)} × ${fmt(d.fu)} × ${fmt(c.FM,4)}) = ${fmt(c.requiredExact)} → ${fmt0(c.requiredFixtures)} luminárias</code><br><br><b>Iluminância estimada da instalação atual</b><br><code>E = (${fmt0(d.fixtureCount)} × ${fmt0(d.lampsPerFixture)} × ${fmt0(d.lampFlux)} × ${fmt(d.fu)} × ${fmt(c.FM,4)}) ÷ ${fmt(c.area)} = ${fmt(c.currentLux)} lux</code></div>
+      ${measuredBlock}
+    </div>
+    <div class="result-section"><h4>2. Índice do recinto e refletâncias</h4>
+      <div class="metrics"><div class="metric"><small>Índice do recinto (K)</small><b>${fmt(c.K)}</b></div><div class="metric"><small>Altura útil de montagem (Hm)</small><b>${fmt(c.hm)} m</b></div><div class="metric"><small>Refletância do teto</small><b>${fmt0(d.rhoCeiling)}%</b></div><div class="metric"><small>Refletância das paredes / piso</small><b>${fmt0(d.rhoWalls)}% / ${fmt0(d.rhoFloor)}%</b></div></div>
+      <div class="calc"><b>Índice do recinto</b><br><code>K = (comprimento × largura) ÷ [Hm × (comprimento + largura)]</code><br><code>K = (${fmt(d.length)} × ${fmt(d.width)}) ÷ [${fmt(c.hm)} × (${fmt(d.length)} + ${fmt(d.width)})] = ${fmt(c.K)}</code></div>
+      <p class="small">O FU utilizado no cálculo é o valor informado no formulário. Consulte a tabela fotométrica da luminária usando o índice K e as refletâncias do ambiente.</p>
+    </div>
+    <div class="result-section"><h4>3. Fator de manutenção</h4>
+      <div class="metrics"><div class="metric"><small>Fator de manutenção total (FM)</small><b>${fmt(c.FM,4)}</b></div><div class="metric"><small>Fluxo útil por luminária</small><b>${fmt0(c.usefulFluxPerFixture)} lm</b></div></div>
+      <div class="calc"><code>FM = FMFL × FSL × FML × FMSS</code><br><code>FM = ${fmt(d.fmfl)} × ${fmt(d.fsl)} × ${fmt(d.fml)} × ${fmt(d.fmss)} = ${fmt(c.FM,4)}</code></div>
+    </div>
+    <div class="result-section"><h4>4. Registro térmico</h4>${thermal}</div>
+    <div class="result-section"><h4>5. Observações</h4><ul class="list small"><li>O método estima a iluminância média mantida da iluminação artificial.</li><li>A contribuição da luz natural não foi incluída.</li><li>O cálculo não verifica uniformidade, ofuscamento, iluminância vertical ou reprodução de cor.</li><li>O FU e os fatores parciais de manutenção devem corresponder ao equipamento e às condições reais.</li></ul></div>
+    <div class="actions no-print"><button class="btn secondary" type="button" id="printBtn">Imprimir / salvar relatório em PDF</button></div>`;
+  $('printBtn').addEventListener('click',()=>window.print());
+}
+function calculateNow(event){
+  if(event) event.preventDefault();
+  const d=readData();
+  const errors=validate(d);
+  if(errors.length){showErrors(errors);return;}
+  try{
+    const c=calculate(d);
+    if(!Number.isFinite(c.K)||!Number.isFinite(c.currentLux)||!Number.isFinite(c.requiredExact)||!Number.isFinite(c.requiredFixtures)){
+      showErrors([{id:'length',message:'Os valores informados produziram um resultado inválido. Confira as medidas e os fatores.'}]);return;
+    }
+    render(d,c);
+  }catch(error){
+    console.error('Erro no cálculo:',error);
+    $('results').innerHTML='<div class="errorbox"><h4>Ocorreu um erro durante o cálculo</h4><p>Confira os campos preenchidos e tente novamente. Se o problema persistir, reabra o arquivo HTML no navegador.</p></div>';
+  }
+}
+$('calculateBtn').addEventListener('click',calculateNow);
+$('roomForm').addEventListener('submit',calculateNow);
+$('roomForm').addEventListener('reset',()=>{
+  setTimeout(()=>{$('results').innerHTML='<div class="empty"><div class="symbol">💡 📐</div><h3>Resultado do cálculo</h3><p>Preencha os dados obrigatórios e clique em “Calcular ambiente”.</p></div>';},0);
+});
+
+</script>
+</body>
+</html>
