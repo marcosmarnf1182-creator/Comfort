@@ -18,9 +18,6 @@ main{max-width:1180px;margin:25px auto;padding:0 18px}.intro{margin-bottom:18px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}}@media(max-width:520px){.fields{grid-template-columns:1fr}.span2{grid-column:auto}.metrics{grid-template-columns:1fr 1fr}header{padding:20px}main{padding:0 12px}.card{padding:15px}}
 @media print{body{background:#fff}header{background:#fff;color:#000;padding:0 0 15px;border-bottom:2px solid #222}header p{color:#333}main{max-width:none;margin:15px 0;padding:0}.layout{display:block}.layout>.card:first-child,.actions,.no-print{display:none!important}.card{box-shadow:none;border:0;padding:0}.result-section,.metric,.calc{break-inside:avoid}.footer-note{margin-bottom:0}}
 
-.debug-panel{margin-top:12px;padding:14px;border:1px dashed #79a88e;background:#f5faf6;border-radius:10px}
-.debug-panel[hidden]{display:none!important}.debug-panel h4{margin:0 0 6px;color:#176148}.debug-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.debug-panel select{width:100%;padding:10px;border:1px solid #cfded5;border-radius:8px;font:inherit;background:#fff}.debug-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px}.debug-links a{color:#176148;font-weight:700}
-.debug-note{background:#eef7ff;border:1px solid #cfe4f4;color:#31546d;padding:9px 11px;border-radius:8px;margin:10px 0;font-size:12px}
 
 </style>
 </head>
@@ -74,21 +71,6 @@ main{max-width:1180px;margin:25px auto;padding:0 18px}.intro{margin-bottom:18px}
 <div class="actions">
 <button class="btn primary" id="calculateBtn" type="button">Calcular ambiente</button>
 <button class="btn secondary" id="clearBtn" type="reset">Limpar campos</button>
-<button class="btn secondary" id="debugToggle" type="button" aria-expanded="false" aria-controls="debugPanel">Debug / testes</button>
-</div>
-<div class="debug-panel" id="debugPanel" hidden>
-  <h4>Preenchimento automático para teste</h4>
-  <p class="small">Escolha um cenário de teste. Os dados serão preenchidos no formulário, mas não serão calculados automaticamente: clique em “Calcular ambiente” para conferir o resultado.</p>
-  <label class="small" for="debugScenario"><b>Cenário de teste</b></label>
-  <select id="debugScenario">
-    <option value="atende">Teste A — instalação atinge o alvo de 300 lux</option>
-    <option value="abaixo">Teste B — instalação abaixo do alvo de 300 lux</option>
-  </select>
-  <div class="debug-actions"><button class="btn primary" type="button" id="applyDebug">Auto-preencher dados</button></div>
-  <div class="debug-links">
-    <a href="RESULTADOS_ESPERADOS.md" download>Baixar resultados esperados (Markdown)</a>
-    <a href="Resultados_Esperados_Debug.docx" download>Baixar documento Word</a>
-  </div>
 </div>
 </form>
 </section>
@@ -118,7 +100,6 @@ function readData(){
   d.humidity = optionalNum('humidity');
   d.airSpeed = optionalNum('airSpeed');
   d.name = raw('roomName') || 'Ambiente sem identificação';
-  d.debugScenario = window.debugScenarioLabel || '';
   return d;
 }
 function validate(d){
@@ -181,7 +162,7 @@ function render(d,c){
     thermal=`<div class="metrics">${d.temperature!==null?`<div class="metric"><small>Temperatura do ar</small><b>${fmt(d.temperature,1)} °C</b></div>`:''}${d.humidity!==null?`<div class="metric"><small>Umidade relativa</small><b>${fmt(d.humidity,1)}%</b></div>`:''}${d.airSpeed!==null?`<div class="metric"><small>Velocidade do ar</small><b>${fmt(d.airSpeed,2)} m/s</b></div>`:''}</div><p class="small">Registro de variáveis, não um índice de conforto. Uma avaliação térmica completa considera também temperatura radiante média, atividade metabólica, vestimenta e o método de avaliação aplicável.</p>`;
   }
   $('results').innerHTML=`
-    <div class="result-head"><div><h3>Relatório — ${escapeHtml(d.name)}</h3><div class="small">${fmt(c.area,2)} m² · ${new Date().toLocaleString('pt-BR')}</div>${d.debugScenario?`<div class="debug-note">Cenário preenchido pelo Debug: ${escapeHtml(d.debugScenario)}. Você pode alterar os campos antes de calcular novamente.</div>`:''}</div>${status}</div>
+    <div class="result-head"><div><h3>Relatório — ${escapeHtml(d.name)}</h3><div class="small">${fmt(c.area,2)} m² · ${new Date().toLocaleString('pt-BR')}</div></div>${status}</div>
     <div class="result-section"><h4>1. Resultado pelo método dos lúmens</h4>
       <div class="metrics">
         <div class="metric"><small>Iluminância média estimada instalada</small><b>${fmt0(c.currentLux)} lux</b></div>
@@ -226,52 +207,7 @@ function calculateNow(event){
 $('calculateBtn').addEventListener('click',calculateNow);
 $('roomForm').addEventListener('submit',calculateNow);
 $('roomForm').addEventListener('reset',()=>{
-  window.debugScenarioLabel = '';
   setTimeout(()=>{$('results').innerHTML='<div class="empty"><div class="symbol">💡 📐</div><h3>Resultado do cálculo</h3><p>Preencha os dados obrigatórios e clique em “Calcular ambiente”.</p></div>';},0);
-});
-
-// Ferramentas de Debug: cenários sintéticos reproduzíveis para testar os cálculos.
-const DEBUG_SCENARIOS = {
-  atende: {
-    roomName: 'Debug - teste A (atinge 300 lux)', length: 8, width: 6,
-    ceilingHeight: 3.2, planeHeight: 0.75, drop: 0.2, target: 300,
-    rhoCeiling: 70, rhoWalls: 50, rhoFloor: 30, fu: 0.65,
-    lampFlux: 3000, lampsPerFixture: 2, fixtureCount: 6, measuredLux: 285,
-    fmfl: 0.9, fsl: 0.95, fml: 0.8, fmss: 0.9,
-    temperature: 26.5, humidity: 65, airSpeed: 0.15,
-    label: 'Teste A — instalação atinge o alvo de 300 lux'
-  },
-  abaixo: {
-    roomName: 'Debug - teste B (abaixo de 300 lux)', length: 8, width: 6,
-    ceilingHeight: 3.2, planeHeight: 0.75, drop: 0.2, target: 300,
-    rhoCeiling: 70, rhoWalls: 50, rhoFloor: 30, fu: 0.65,
-    lampFlux: 3000, lampsPerFixture: 2, fixtureCount: 4, measuredLux: 180,
-    fmfl: 0.9, fsl: 0.95, fml: 0.8, fmss: 0.9,
-    temperature: 26.5, humidity: 65, airSpeed: 0.15,
-    label: 'Teste B — instalação abaixo do alvo de 300 lux'
-  }
-};
-window.debugScenarioLabel = '';
-$('debugToggle').addEventListener('click', () => {
-  const panel = $('debugPanel');
-  const willOpen = panel.hidden;
-  panel.hidden = !willOpen;
-  $('debugToggle').setAttribute('aria-expanded', String(willOpen));
-  if (willOpen) $('debugScenario').focus();
-});
-$('applyDebug').addEventListener('click', () => {
-  const key = $('debugScenario').value;
-  const scenario = DEBUG_SCENARIOS[key];
-  for (const [id, value] of Object.entries(scenario)) {
-    if (id === 'label') continue;
-    if ($(id)) $(id).value = String(value);
-  }
-  window.debugScenarioLabel = scenario.label;
-  $('results').innerHTML = `<div class="info"><b>${escapeHtml(scenario.label)}.</b><br>Dados preenchidos. Clique em “Calcular ambiente” para executar o cálculo e comparar com o documento de resultados esperados.</div>`;
-  $('calculateBtn').focus();
-});
-$('roomForm').addEventListener('input', () => {
-  // Ao editar manualmente os dados, a origem continua registrada como cenário inicial de teste.
 });
 
 </script>
